@@ -3,14 +3,35 @@
 import React, { useState } from "react";
 import { useCourses, Course, CourseCheckpoints } from "@/hooks/useCourses";
 
-// Term start dates (month, day) - year is determined by course term
+// Exact term start dates where UST has published them (0-indexed month).
+// Fall/Spring: UST 7-week session calendar
+//   https://www.stthomas.edu/academics/calendars/2026-2027-7-week-session/index.html
+// Summer: CAS Graduate Programs Academic Calendar (carousel programs)
+//   https://cas.stthomas.edu/degrees-programs/graduate/calendar/index.html
+const exactStartDates: Record<string, { month: number; day: number }> = {
+  "2026 Fall A": { month: 8, day: 9 },    // Sep 9, 2026
+  "2026 Fall B": { month: 9, day: 28 },   // Oct 28, 2026
+  "2027 Spring A": { month: 1, day: 1 },  // Feb 1, 2027
+  "2027 Spring B": { month: 2, day: 30 }, // Mar 30, 2027
+  "2027 Summer A": { month: 4, day: 24 }, // May 24, 2027
+  "2027 Summer B": { month: 6, day: 12 }, // Jul 12, 2027
+  "2028 Summer A": { month: 4, day: 22 }, // May 22, 2028
+  "2028 Summer B": { month: 6, day: 10 }, // Jul 10, 2028
+  "2029 Summer A": { month: 4, day: 21 }, // May 21, 2029
+  "2029 Summer B": { month: 6, day: 9 },  // Jul 9, 2029
+  "2030 Summer A": { month: 4, day: 20 }, // May 20, 2030
+  "2030 Summer B": { month: 6, day: 8 },  // Jul 8, 2030
+};
+
+// Fallback (month, day) for terms not listed above, using the 2026-27 pattern.
+// Add exact dates as UST publishes each year's calendar.
 const termStartDates: Record<string, { month: number; day: number }> = {
-  "Fall A": { month: 8, day: 3 },    // September 3 (0-indexed month)
-  "Fall B": { month: 9, day: 23 },   // October 23
-  "Spring A": { month: 1, day: 2 },  // February 2
-  "Spring B": { month: 2, day: 23 }, // March 23
-  "Summer A": { month: 4, day: 28 }, // May 28
-  "Summer B": { month: 6, day: 14 }, // July 14
+  "Fall A": { month: 8, day: 9 },    // September 9
+  "Fall B": { month: 9, day: 28 },   // October 28
+  "Spring A": { month: 1, day: 1 },  // February 1
+  "Spring B": { month: 2, day: 30 }, // March 30
+  "Summer A": { month: 4, day: 24 }, // May 24
+  "Summer B": { month: 6, day: 12 }, // July 12
 };
 
 // Checkpoint deadlines as weeks relative to course start (negative = before)
@@ -35,11 +56,9 @@ function getCourseStartDate(term: string): Date {
   const year = parseInt(parts[0]);
   const termType = parts.slice(1).join(" "); // "Fall A", "Spring B", etc.
 
-  const dateInfo = termStartDates[termType];
+  const dateInfo = exactStartDates[`${year} ${termType}`] ?? termStartDates[termType];
   if (!dateInfo) return new Date(); // fallback
 
-  // For Spring/Summer terms, use the year directly
-  // For Fall terms, use the year directly
   return new Date(year, dateInfo.month, dateInfo.day);
 }
 
