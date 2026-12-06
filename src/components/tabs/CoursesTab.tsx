@@ -106,7 +106,7 @@ const checkpointLabels: Record<keyof CourseCheckpoints, { short: string; full: s
   materialsDocumented: { short: "Materials", full: "List Pre-Existing and Individualized Materials during week 7, through STELAR's process. Lists are filed in the course's unpublished \"For Faculty Only - Canvas Resources\" module. If passing the course to another: make archived backup and add helpful notes in \"For Faculty\" section, then remove the individualized materials." },
   stipendPaid: { short: "Stipend", full: "Development stipend paid. Click a checked box again to mark it NA (e.g., a repeat run, where the earlier stipend carries over)." },
   videoRecorded: { short: "Video", full: "30s video recorded" },
-  feedbackCollected: { short: "Feedback", full: "Conversation. Written summary of what needs to change/update added to \"For Faculty\" module. Circulate Project Portfolio. Make contribution to knowledge clearing house and glossary on the Student Hub." },
+  feedbackCollected: { short: "Feedback", full: "Conversation. Written summary of what needs to change/update added to \"For Faculty\" module. Circulate Project Portfolio. Collect material (Canvas shell plus anything the instructor adds) for the course's conceptual overview in the Student Hub knowledge base, and share the draft with the instructor. Invite the instructor to join the Advisory Board." },
 };
 
 // Checkpoints that can be marked "not applicable" (third click on a checked box).
