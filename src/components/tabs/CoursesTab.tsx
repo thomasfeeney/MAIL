@@ -15,6 +15,10 @@ const exactStartDates: Record<string, { month: number; day: number }> = {
   "2027 Spring B": { month: 2, day: 30 }, // Mar 30, 2027
   "2027 Summer A": { month: 4, day: 24 }, // May 24, 2027
   "2027 Summer B": { month: 6, day: 12 }, // Jul 12, 2027
+  "2027 Fall A": { month: 8, day: 8 },    // Sep 8, 2027
+  "2027 Fall B": { month: 9, day: 28 },   // Oct 28, 2027
+  "2028 Spring A": { month: 0, day: 31 }, // Jan 31, 2028
+  "2028 Spring B": { month: 2, day: 27 }, // Mar 27, 2028
   "2028 Summer A": { month: 4, day: 22 }, // May 22, 2028
   "2028 Summer B": { month: 6, day: 10 }, // Jul 10, 2028
   "2029 Summer A": { month: 4, day: 21 }, // May 21, 2029
