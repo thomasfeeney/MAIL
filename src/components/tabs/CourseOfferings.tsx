@@ -67,7 +67,7 @@ const rows: Row[] = [
     subs: [M550] },
   { session: "Fall B", start: "TBA",
     rotation: [{ code: "MAIL 643", title: "AI Law, Regulation, Liability and Compliance", needInstructor: true }],
-    extra: [{ code: "MAIL 523", title: "AI, Ethics, and Society", who: "Feeney? (Menssen asked Oct 7)", tags: [{ label: "MACI 520" }] }],
+    extra: [{ code: "MAIL 523", title: "AI, Ethics, and Society", who: "Feeney", tags: [{ label: "MACI 520" }] }],
     subs: [M560] },
   { year: "2029" },
   { session: "Spring A", start: "TBA",
