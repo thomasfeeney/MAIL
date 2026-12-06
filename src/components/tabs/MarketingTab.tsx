@@ -14,6 +14,7 @@ import {
   useDraggable,
 } from "@dnd-kit/core";
 import { useInterviews, Interview, StageNotes } from "@/hooks/useInterviews";
+import CourseVideos from "@/components/tabs/CourseVideos";
 
 const STAGES = [
   { id: "prospect", label: "Prospect", color: "bg-gray-50 border-gray-200" },
@@ -571,6 +572,9 @@ export default function MarketingTab() {
         stageNotes={stageNotes}
         onUpdateNote={updateStageNote}
       />
+
+      {/* Course and student videos */}
+      <CourseVideos />
 
       {/* Info Sessions Section */}
       <div className="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200">

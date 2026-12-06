@@ -2,17 +2,21 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+// A checkpoint is done (true), open (false), or not applicable ("na"),
+// e.g. no development stipend on a repeat run of a course.
+export type CheckpointValue = boolean | "na";
+
 export interface CourseCheckpoints {
   securedTeacher: boolean;
-  contractSigned: boolean;
-  inBannerCanvas: boolean;
-  stelarTemplate: boolean;
-  bookAdoptions: boolean;
-  shellComplete: boolean;
-  materialsDocumented: boolean;
-  stipendPaid: boolean;
-  videoRecorded: boolean;
-  feedbackCollected: boolean;
+  contractSigned: CheckpointValue;
+  inBannerCanvas: CheckpointValue;
+  stelarTemplate: CheckpointValue;
+  bookAdoptions: CheckpointValue;
+  shellComplete: CheckpointValue;
+  materialsDocumented: CheckpointValue;
+  stipendPaid: CheckpointValue;
+  videoRecorded: CheckpointValue;
+  feedbackCollected: CheckpointValue;
 }
 
 export interface Course {

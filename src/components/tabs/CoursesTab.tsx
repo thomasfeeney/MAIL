@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { useCourses, Course, CourseCheckpoints } from "@/hooks/useCourses";
+import { useCourses, Course, CourseCheckpoints, CheckpointValue } from "@/hooks/useCourses";
+import CourseOfferings from "@/components/tabs/CourseOfferings";
 
 // Exact term start dates where UST has published them (0-indexed month).
 // Fall/Spring: UST 7-week session calendar
 //   https://www.stthomas.edu/academics/calendars/2026-2027-7-week-session/index.html
+//   https://www.stthomas.edu/academics/calendars/2027-2028-7-week-session/index.html
 // Summer: CAS Graduate Programs Academic Calendar (carousel programs)
 //   https://cas.stthomas.edu/degrees-programs/graduate/calendar/index.html
 const exactStartDates: Record<string, { month: number; day: number }> = {
@@ -102,10 +104,15 @@ const checkpointLabels: Record<keyof CourseCheckpoints, { short: string; full: s
   bookAdoptions: { short: "Books", full: "Book adoptions submitted", link: "https://aip.bncollege.com/app/courselist/" },
   shellComplete: { short: "Shell", full: "Shell complete to STELAR standards. At minimum: syllabus, learning outcomes, and assignments that build toward the outcomes related to each module." },
   materialsDocumented: { short: "Materials", full: "List Pre-Existing and Individualized Materials during week 7, through STELAR's process. Lists are filed in the course's unpublished \"For Faculty Only - Canvas Resources\" module. If passing the course to another: make archived backup and add helpful notes in \"For Faculty\" section, then remove the individualized materials." },
-  stipendPaid: { short: "Stipend", full: "Stipend paid" },
+  stipendPaid: { short: "Stipend", full: "Development stipend paid. Click a checked box again to mark it NA (e.g., a repeat run, where the earlier stipend carries over)." },
   videoRecorded: { short: "Video", full: "30s video recorded" },
   feedbackCollected: { short: "Feedback", full: "Conversation. Written summary of what needs to change/update added to \"For Faculty\" module. Circulate Project Portfolio. Make contribution to knowledge clearing house and glossary on the Student Hub." },
 };
+
+// Checkpoints that can be marked "not applicable" (third click on a checked box).
+const naAllowed = new Set<keyof CourseCheckpoints>(["stipendPaid"]);
+
+const isDone = (v: CheckpointValue | undefined) => v === true || v === "na";
 
 const checkpointOrder: (keyof CourseCheckpoints)[] = [
   "contractSigned",
@@ -120,14 +127,28 @@ const checkpointOrder: (keyof CourseCheckpoints)[] = [
 ];
 
 function CheckboxCell({
-  checked,
+  value,
   onChange,
   urgency = "default"
 }: {
-  checked: boolean;
+  value: CheckpointValue | undefined;
   onChange: () => void;
   urgency?: UrgencyStatus;
 }) {
+  const checked = isDone(value);
+  if (value === "na") {
+    return (
+      <td className="px-2 py-2 text-center">
+        <button
+          onClick={onChange}
+          title="Not applicable - click to clear"
+          className="w-7 h-5 rounded border-2 border-gray-300 bg-gray-100 text-[10px] font-semibold text-gray-500 leading-none"
+        >
+          NA
+        </button>
+      </td>
+    );
+  }
   // Determine cell and checkbox styling based on urgency
   const getCellClass = () => {
     if (checked) return "";
@@ -256,6 +277,7 @@ function FacultyCell({ faculty, confirmed, isEditing, onStartEdit, onSave, onCan
 export default function CoursesTab() {
   const { courses, setCourses, isLoading, error, isSaving } = useCourses();
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
+  const [view, setView] = useState<"pipeline" | "offerings">("pipeline");
 
   const handleFacultySave = (courseId: string, faculty: string, confirmed: boolean) => {
     setCourses(
@@ -276,6 +298,13 @@ export default function CoursesTab() {
     setEditingCourseId(null);
   };
 
+  // open -> done -> NA (where allowed) -> open
+  const nextValue = (checkpoint: keyof CourseCheckpoints, v: CheckpointValue | undefined): CheckpointValue => {
+    if (v === true) return naAllowed.has(checkpoint) ? "na" : false;
+    if (v === "na") return false;
+    return true;
+  };
+
   const toggleCheckpoint = (courseId: string, checkpoint: keyof CourseCheckpoints) => {
     setCourses(
       courses.map((course) =>
@@ -284,13 +313,38 @@ export default function CoursesTab() {
               ...course,
               checkpoints: {
                 ...course.checkpoints,
-                [checkpoint]: !course.checkpoints[checkpoint],
+                [checkpoint]: nextValue(checkpoint, course.checkpoints[checkpoint]),
               },
             }
           : course
       )
     );
   };
+
+  const viewToggle = (
+    <div className="inline-flex rounded-lg border border-gray-200 p-0.5 text-sm">
+      {([["pipeline", "Course Pipeline"], ["offerings", "Offerings 2027-29"]] as const).map(([id, label]) => (
+        <button
+          key={id}
+          onClick={() => setView(id)}
+          className={`px-3 py-1 rounded-md transition-colors ${
+            view === id ? "bg-blue-500 text-white" : "text-gray-600 hover:text-gray-900"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === "offerings") {
+    return (
+      <div className="p-6">
+        <div className="mb-6">{viewToggle}</div>
+        <CourseOfferings />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -302,6 +356,7 @@ export default function CoursesTab() {
 
   return (
     <div className="p-6">
+      <div className="mb-6">{viewToggle}</div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <h2 className="text-xl font-semibold">Course Pipeline</h2>
@@ -364,11 +419,11 @@ export default function CoursesTab() {
                   {checkpointOrder.map((key) => {
                     const courseStartDate = getCourseStartDate(course.term);
                     const dueDate = getCheckpointDueDate(courseStartDate, key);
-                    const urgency = getUrgencyStatus(course.checkpoints[key], dueDate);
+                    const urgency = getUrgencyStatus(isDone(course.checkpoints[key]), dueDate);
                     return (
                       <CheckboxCell
                         key={key}
-                        checked={course.checkpoints[key]}
+                        value={course.checkpoints[key]}
                         onChange={() => toggleCheckpoint(course.id, key)}
                         urgency={urgency}
                       />
